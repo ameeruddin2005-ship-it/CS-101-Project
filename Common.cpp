@@ -1,3 +1,4 @@
+//Member 1
 #ifndef COMMON_H
 #define COMMON_H
 
@@ -16,3 +17,20 @@ struct User {
   long long passwordHash;
   string role; // "Student", "Security", "Admin"
 }
+
+// Member 2
+struct Item{
+  string id;
+  string type; //Is item lost or found
+  string name;
+  string category;
+  string description;
+  string colour;
+  string location;
+  string date;  // DD/MM/YYYY
+  string reporterRegNo;
+  string status;    // open or claimd or returned or archivied
+  string storageLoc;  // with founder or with security office or N/A
+  string secretDetail;
+}
+
