@@ -1,4 +1,5 @@
-//Member 1
+//Member 1 [Ameeruddin]
+
 #ifndef COMMON_H
 #define COMMON_H
 
@@ -15,10 +16,11 @@ struct User {
   string regNo;
   string name;
   long long passwordHash;
-  string role; // "Student", "Security", "Admin"
+  string role;   // Student or Security or Admin
 }
 
-// Member 2
+// Member 2 [Ubaidullah]
+
 struct Item{
   string id;
   string type; //Is item lost or found
@@ -32,27 +34,31 @@ struct Item{
   string status;    // open or claimed or returned or archivied
   string storageLoc;  // with founder or with security office or N/A
   string secretDetail;
-}
+};
 
-// MEMBER 3 
-// Match Search
-bool isStopWord(string w) {
-  string stops [13] = {"the" , "and" , "with" , "for" , "from" , "that" , "this" , "a" , "an" , "in" , "on" , "of" , "to" };
-for (int i = 0; i<13 ; i++) {
-  if (w == stops [i]) return true;
-}
-return false;
-}
-// Member 4 
+//Member 3 [Momina]
 struct notification{
-string notifId;
-string recieverRegNo;
-string message;
-bool isRead;
-string date;
+  string notifId;
+  string recieverRegNo;
+  string message;
+  bool isRead;
+  string date;
 };
 structMatchResult{
   Item foundItem;
-double score;
+  double score;
 };
+
+//Member 4 [Uneeba]
+struct Claim{
+  string claimId;
+  string itemId;
+  string claimReg;
+  string proof;
+  string status;  // Pending or Approved or Rejected
+  string staffReg;
+  string date;
+};
+
+#endif
 
