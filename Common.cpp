@@ -43,4 +43,16 @@ for (int i = 0; i<13 ; i++) {
 }
 return false;
 }
+// Member 4 
+struct notification{
+string notifId;
+string recieverRegNo;
+string message;
+bool isRead;
+string date;
+}
+structMatchResult{
+  Item foundItem;
+double score;
+}
 
