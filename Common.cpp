@@ -50,9 +50,9 @@ string recieverRegNo;
 string message;
 bool isRead;
 string date;
-}
+};
 structMatchResult{
   Item foundItem;
 double score;
-}
+};
 
