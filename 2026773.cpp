@@ -41,3 +41,6 @@ void loadClaims(Claim claims[], int& claimCount) {
     }
     in.close();
 }
+void createDefaultAdmin(User users[],int& userCount);
+string inputClaimProof();
+void submitClaim(Claim claims[],int& claimCount,Item items[],string
