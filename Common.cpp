@@ -44,7 +44,8 @@ struct notification{
   bool isRead;
   string date;
 };
-structMatchResult{
+
+struct MatchResult{
   Item foundItem;
   double score;
 };
@@ -60,5 +61,4 @@ struct Claim{
   string date;
 };
 
-#endif
 
