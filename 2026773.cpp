@@ -39,18 +39,53 @@ void loadClaims(Claim claims[], int& claimCount) {
     }
     in.close();
 }
-void createDefaultAdmin(User users[],int& userCount);
-string inputClaimProof();
-void submitClaim(Claim claims[],int& claimCount,Item items[],string ClaimantRegNo);
-
-
-
-
-
-
-
-
-
-
-
+void createDefaultAdmin(User users[],int& userCount){
+ if (userCount == 0 && !isFull(userCount, MAX_USERS)) {
+  users[0].regNo = "ADMIN-01";
+  users[0].name = "System Admin";
+  users[0].passwordHash = simpleHash("admin123");
+  users[0].role = "Admin";
+  userCount=1;
+        saveUsers(users, userCount);
+        cout << "[Info] Default Admin created -> Reg No: ADMIN-01 | Pass: admin123\n";
+    }
+}
+    string inputClaimProof() {
+    return readLine("Describe the item and state what makes it uniquely yours: ");
+}
+void submitClaim(Claim claims[],int& claimCount,Item items[],int itemCount,string claimantRegNo){
+    if(isFull(claimCount,MAX_CLAIMS)){
+cout<<"Claims storage full "<<endl;
+return;
+    }
+string itemld=readLine("Enter Found Item ID to claim:");
+boolfoundOpen=false;
+for(int i= 0; i < itemCount; i++) {
+     if (items[i].id == itemId && items[i].type == "Found" && items[i].status == "Open")
+      {
+      foundOpen = true;
+       break;
+     }
+    }
+    if (!foundOpen) {
+     cout << "Open found item with that ID not found.\n";
+        return;
+    }
+    string proof = inputClaimProof();
+    string date = readLine("Today's date (DD/MM/YYYY): ");
+    if (!isValidDate(date)) {
+      date = "14/12/2026";
+    }
+    Claim c;
+    c.claimId = "CLM-" + to_string(1001 + claimCount);
+    c.itemId = itemId;
+    c.claimantRegNo = claimantRegNo;
+    c.proof = proof;
+    c.status = "Pending";
+    c.staffRegNo = "N/A";
+    c.date = date;
+    claims[claimCount++] = c;
+    saveClaims(claims, claimCount);
+    cout << "Claim submitted (" << c.claimId << "). Awaiting staff verification.\n";
+}
 
