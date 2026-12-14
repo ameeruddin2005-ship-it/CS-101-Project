@@ -29,7 +29,7 @@ struct Item{
   string location;
   string date;  // DD/MM/YYYY
   string reporterRegNo;
-  string status;    // open or claimd or returned or archivied
+  string status;    // open or claimed or returned or archivied
   string storageLoc;  // with founder or with security office or N/A
   string secretDetail;
 }
