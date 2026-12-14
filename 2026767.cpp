@@ -116,7 +116,7 @@ bool isValidDate(string date){ //checks if date is valid which is entered by use
     if (m==2 && isLeapYear(y) ){ //checks if the year was leap and month was febuary so max days would be 29
         maxDays = 29;
     }
-    return d>=1  && d <= maxDays; //finak check whether days range lies between 1 and maximum dyas inthat soecifice chosen month
+    return d>=1  && d <= maxDays; //finak check whether days range lies between 1 and maximum days in that specific chosen month
 }
     
 
