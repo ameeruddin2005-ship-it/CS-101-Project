@@ -8,10 +8,6 @@ long long simpleHash (string text) {
     }
     return (hash % 9000000000) + + 100000000
 }
-bool isRegNoTaken(User users[], int userCount, string regNo);
-bool isPasswordValid(string pass, string confirm); 
-void saveUsers(User users[],int user count);
-void loadUsers (User users[], int& userCount);
 
 bool isRegNoTaken(User users[], int userCount, string regNo) {
     for (int i = 0; i < userCount; i++) {
