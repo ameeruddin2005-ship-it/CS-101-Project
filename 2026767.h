@@ -1,3 +1,5 @@
+#pragma once
+#include "common.h"
 string cleanText(string input){
     for(int i = 0; i <(int)input.length(); i++){
         if (nput[i] == SEP){

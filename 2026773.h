@@ -1,3 +1,6 @@
+#pragma once
+#include "common.h"
+
 void saveClaims(Claim claims[], int claimCount) {
     ofstream out("claims.txt");
     for (int i = 0; i < claimCount; i++) {

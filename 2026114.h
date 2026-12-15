@@ -1,3 +1,6 @@
+#pragma once
+#include "common.h"
+
 long long simpleHash (string text) {
     long long hash = 7;
     for (int i = 0; i <(int) text.length(); i++) {
@@ -25,7 +28,7 @@ bool isPasswordValid(string pass, string confirm) {
 void saveUsers(User users[], int userCount) {
     ofstream out("users.txt");
     for (int i = 0; i < userCount; i++) {
-        out << users[i].regNo << SEP
+        cout << users[i].regNo << SEP
             << users[i].name << SEP
             << users[i].passwordHash << SEP
             << users[i].role << "\n";

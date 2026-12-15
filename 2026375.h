@@ -1,3 +1,5 @@
+#pragma once
+#include "common.h"
 // Match Search
 bool isStopWord(string w) {
   string stops [13] = {"the" , "and" , "with" , "for" , "from" , "that" , "this" , "a" , "an" , "in" , "on" , "of" , "to" };

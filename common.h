@@ -1,3 +1,5 @@
+#pragma once
+
 //Member 1 [Ameeruddin]
 
 #ifndef COMMON_H
