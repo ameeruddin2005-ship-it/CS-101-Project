@@ -8,7 +8,7 @@
 using namespace std;
 
 int main(){
-  cout << "Smart Lost n Found System" << endl;
+  std::cout << "Smart Lost n Found System" << std::endl;
   return 0;
 
 }

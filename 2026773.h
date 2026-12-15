@@ -1,90 +1,86 @@
 #pragma once
-#include "common.h"
 #include <iostream>
 #include <fstream>
 #include <string>
+#include <cctype>
+#include <iomanip>
+#include <algorithm>
+#include <cstdlib>
 #include "2026767.h"
 #include "2026114.h"
 #include "2026375.h"
+
 
 void saveClaims(Claim claims[], int claimCount) {
     ofstream out("claims.txt");
     for (int i = 0; i < claimCount; i++) {
         out << claims[i].claimId << SEP
-  << claims[i].itemId << SEP
-  << claims[i].claimReg << SEP
-  << claims[i].proof << SEP
-  << claims[i].status << SEP
-  << claims[i].staffReg << SEP
-  << claims[i].date << "\n";
+            << claims[i].itemId << SEP
+            << claims[i].claimantRegNo << SEP
+            << claims[i].proof << SEP
+            << claims[i].status << SEP
+            << claims[i].staffRegNo << SEP
+            << claims[i].date << "\n";
     }
     out.close();
 }
+
 void loadClaims(Claim claims[], int& claimCount) {
     claimCount = 0;
     ifstream in("claims.txt");
     string line;
     while (getline(in, line) && claimCount < MAX_CLAIMS) {
- if (line.empty()) continue;
+        if (line.empty()) continue;
         string p[7];
         size_t pos = 0;
         int idx = 0;
         while (idx < 6) {
-  size_t next = line.find(SEP, pos);
-  if (next == string::npos) break;
-  p[idx++] = line.substr(pos, next - pos);
-  pos = next + 1;
-  }
-  p[6] = line.substr(pos);
-   if (idx < 6) continue;
-  claims[claimCount].claimId = p[0];
-  claims[claimCount].itemId = p[1];
-  claims[claimCount].claimReg = p[2];
-  claims[claimCount].proof = p[3];
-  claims[claimCount].status = p[4];
-  claims[claimCount].staffReg = p[5];
-  claims[claimCount].date = p[6];
-  claimCount++;
+            size_t next = line.find(SEP, pos);
+            if (next == string::npos) break;
+            p[idx++] = line.substr(pos, next - pos);
+            pos = next + 1;
+        }
+        p[6] = line.substr(pos);
+        if (idx < 6) continue;
+
+        claims[claimCount].claimId = p[0];
+        claims[claimCount].itemId = p[1];
+        claims[claimCount].claimantRegNo = p[2];
+        claims[claimCount].proof = p[3];
+        claims[claimCount].status = p[4];
+        claims[claimCount].staffRegNo = p[5];
+        claims[claimCount].date = p[6];
+        claimCount++;
     }
     in.close();
 }
-void createDefaultAdmin(User users[],int& userCount){
- if (userCount == 0 && !isFull(userCount, MAX_USERS)) {
-  users[0].regNo = "ADMIN-01";
-  users[0].name = "System Admin";
-  users[0].passwordHash = simpleHash("admin123");
-  users[0].role = "Admin";
-  userCount=1;
-        saveUsers(users, userCount);
-        cout << "[Info] Default Admin created -> Reg No: ADMIN-01 | Pass: admin123\n";
-    }
-}
-    string inputClaimProof() {
+
+string inputClaimProof() {
     return readLine("Describe the item and state what makes it uniquely yours: ");
 }
-void submitClaim(Claim claims[],int& claimCount,Item items[],int itemCount,string claimantRegNo){
-    if(isFull(claimCount,MAX_CLAIMS)){
-cout<<"Claims storage full "<<endl;
-return;
-    }
-string itemld=readLine("Enter Found Item ID to claim:");
-boolfoundOpen=false;
-for(int i= 0; i < itemCount; i++) {
-     if (items[i].id == itemId && items[i].type == "Found" && items[i].status == "Open")
-      {
-      foundOpen = true;
-       break;
-     }
-    }
-    if (!foundOpen) {
-     cout << "Open found item with that ID not found.\n";
+
+void submitClaim(Claim claims[], int& claimCount, Item items[], int itemCount, string claimantRegNo) {
+    if (isFull(claimCount, MAX_CLAIMS)) {
+        cout << "Claims storage full.\n";
         return;
     }
+    string itemId = readLine("Enter Found Item ID to claim: ");
+    bool foundOpen = false;
+    for (int i = 0; i < itemCount; i++) {
+        if (items[i].id == itemId && items[i].type == "Found" && items[i].status == "Open") {
+            foundOpen = true;
+            break;
+        }
+    }
+    if (!foundOpen) {
+        cout << "Open found item with that ID not found.\n";
+        return;
+    }
+
     string proof = inputClaimProof();
     string date = readLine("Today's date (DD/MM/YYYY): ");
-    if (!isValidDate(date)) {
-      date = "14/12/2026";
-    }
+    if (!isValidDate(date)) date = "07/12/2026";
+
     Claim c;
     c.claimId = "CLM-" + to_string(1001 + claimCount);
     c.itemId = itemId;
@@ -93,8 +89,71 @@ for(int i= 0; i < itemCount; i++) {
     c.status = "Pending";
     c.staffRegNo = "N/A";
     c.date = date;
+
     claims[claimCount++] = c;
     saveClaims(claims, claimCount);
     cout << "Claim submitted (" << c.claimId << "). Awaiting staff verification.\n";
 }
 
+void viewPendingClaims(Claim claims[], int claimCount) {
+    cout << "\n--- Pending Claims ---\n";
+    bool any = false;
+    for (int i = 0; i < claimCount; i++) {
+        if (claims[i].status == "Pending") {
+            any = true;
+            cout << claims[i].claimId << " | Item: " << claims[i].itemId
+                 << " | By: " << claims[i].claimantRegNo
+                 << " | Proof: " << claims[i].proof << "\n";
+        }
+    }
+    if (!any) cout << "No pending claims.\n";
+}
+
+void markAsReturned(Item items[], int itemCount, string itemId,
+                    Notification notifs[], int& notifCount, string receiverRegNo,
+                    string returnDate) {
+    for (int i = 0; i < itemCount; i++) {
+        if (items[i].id == itemId) {
+            items[i].status = "Returned";
+            saveItems(items, itemCount);
+            createNotification(notifs, notifCount, receiverRegNo,
+                               "Your claim for item " + itemId + " was APPROVED and marked Returned on " + returnDate + ".",
+                              returnDate);
+            return;
+        }
+    }
+}
+
+void reviewClaim(Claim claims[], int claimCount, Item items[], int itemCount,
+                 Notification notifs[], int& notifCount, string staffRegNo) {
+    string claimId = readLine("Enter Claim ID to review: ");
+    for (int i = 0; i < claimCount; i++) {
+        if (claims[i].claimId == claimId && claims[i].status == "Pending") {
+            for (int j = 0; j < itemCount; j++) {
+                if (items[j].id == claims[i].itemId) {
+                    cout << "Item: " << items[j].name << " | Secret Detail: " << items[j].secretDetail << "\n";
+                    cout << "Claimant Proof: " << claims[i].proof << "\n";
+                }
+            }
+            int decision = readInt("1. Approve\n2. Reject\nChoice: ", 1, 2);
+            claims[i].staffRegNo = staffRegNo;
+            if (decision == 1) {
+                claims[i].status = "Approved";
+                string retDate = readLine("Return date (DD/MM/YYYY): ");
+                if (!isValidDate(retDate)) retDate = claims[i].date;
+                markAsReturned(items, itemCount, claims[i].itemId, notifs, notifCount,
+                               claims[i].claimantRegNo, retDate);
+                cout << "Claim approved and item marked Returned.\n";
+            } else {
+                claims[i].status = "Rejected";
+                createNotification(notifs, notifCount, claims[i].claimantRegNo,
+                                   "Your claim for item " + claims[i].itemId + " was REJECTED.",
+                                   claims[i].date);
+                cout << "Claim rejected.\n";
+            }
+            saveClaims(claims, claimCount);
+            return;
+        }
+    }
+    cout << "Pending claim not found.\n";
+}

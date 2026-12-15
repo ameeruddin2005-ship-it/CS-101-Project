@@ -1,66 +1,63 @@
-#pragma once
-
-//Member 1 [Ameeruddin]
-
-#ifndef COMMON_H
-#define COMMON_H
-
+#include <iostream>
+#include <fstream>
 #include <string>
+#include <cctype>
+#include <iomanip>
+#include <algorithm>
+#include <cstdlib>
+
 using namespace std;
 
-const int MAX_USERS = 100; //Max Users that can be registered
-const int MAX_ITEMS = 200; //Max items that can be registered
-const int MAX_CLAIMS = 200; //Max claims that can be registered
-const int MAX_NOTIFS = 300; //Max notifications users can get 
-const char SEP = 'I';
+// ============================================================================
+// CONSTANTS & DATA STRUCTURES
+// ============================================================================
+const int MAX_USERS = 100;
+const int MAX_ITEMS = 200;
+const int MAX_CLAIMS = 200;
+const int MAX_NOTIFS = 300;
+const char SEP = '|';
 
 struct User {
-  string regNo;
-  string name;
-  long long passwordHash;
-  string role;   // Student or Security or Admin
-}
-
-// Member 2 [Ubaidullah]
-
-struct Item{
-  string id;
-  string type; //Is item lost or found
-  string name;
-  string category;
-  string description;
-  string colour;
-  string location;
-  string date;  // DD/MM/YYYY
-  string reporterRegNo;
-  string status;    // open or claimed or returned or archivied
-  string storageLoc;  // with founder or with security office or N/A
-  string secretDetail;
+    string regNo;
+    string name;
+    long long passwordHash;
+    string role; // "Student", "Security", "Admin"
 };
 
-//Member 3 [Momina]
-struct notification{
-  string notifId;
-  string recieverRegNo;
-  string message;
-  bool isRead;
-  string date;
+struct Item {
+    string id;
+    string type;        // "Lost" or "Found"
+    string name;
+    string category;
+    string description;
+    string colour;
+    string location;
+    string date;        // DD/MM/YYYY
+    string reporterRegNo;
+    string status;      // "Open", "Claimed", "Returned", "Archived"
+    string storageLoc;  // "With Finder", "Security Office", or "N/A"
+    string secretDetail;
 };
 
-struct MatchResult{
-  Item foundItem;
-  double score;
+struct Claim {
+    string claimId;
+    string itemId;
+    string claimantRegNo;
+    string proof;
+    string status;      // "Pending", "Approved", "Rejected"
+    string staffRegNo;
+    string date;
 };
 
-//Member 4 [Uneeba]
-struct Claim{
-  string claimId;
-  string itemId;
-  string claimReg;
-  string proof;
-  string status;  // Pending or Approved or Rejected
-  string staffReg;
-  string date;
+struct Notification {
+    string notifId;
+    string receiverRegNo;
+    string message;
+    bool isRead;
+    string date;
 };
 
-
+struct MatchResult {
+    Item foundItem;
+    double score;
+};
