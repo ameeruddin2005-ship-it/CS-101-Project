@@ -1,5 +1,7 @@
 #pragma once
 #include "common.h"
+#include <iostream>
+#include <fstream>
 
 long long simpleHash (string text) {
     long long hash = 7;
@@ -9,7 +11,7 @@ long long simpleHash (string text) {
             hash = -hash;
         }
     }
-    return (hash % 9000000000) + + 100000000
+    return (hash % 9000000000) + + 100000000;
 }
 
 bool isRegNoTaken(User users[], int userCount, string regNo) {
@@ -28,7 +30,7 @@ bool isPasswordValid(string pass, string confirm) {
 void saveUsers(User users[], int userCount) {
     ofstream out("users.txt");
     for (int i = 0; i < userCount; i++) {
-        cout << users[i].regNo << SEP
+        std::cout << users[i].regNo << SEP
             << users[i].name << SEP
             << users[i].passwordHash << SEP
             << users[i].role << "\n";
