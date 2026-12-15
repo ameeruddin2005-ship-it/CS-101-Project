@@ -1,15 +1,21 @@
 #pragma once
 #include "common.h"
+#include <iostream>
+#include <fstream>
+#include <string>
+#include "2026767.h"
+#include "2026114.h"
+#include "2026375.h"
 
 void saveClaims(Claim claims[], int claimCount) {
     ofstream out("claims.txt");
     for (int i = 0; i < claimCount; i++) {
         out << claims[i].claimId << SEP
   << claims[i].itemId << SEP
-  << claims[i].claimantRegNo << SEP
+  << claims[i].claimReg << SEP
   << claims[i].proof << SEP
   << claims[i].status << SEP
-  << claims[i].staffRegNo << SEP
+  << claims[i].staffReg << SEP
   << claims[i].date << "\n";
     }
     out.close();
@@ -33,10 +39,10 @@ void loadClaims(Claim claims[], int& claimCount) {
    if (idx < 6) continue;
   claims[claimCount].claimId = p[0];
   claims[claimCount].itemId = p[1];
-  claims[claimCount].claimantRegNo = p[2];
+  claims[claimCount].claimReg = p[2];
   claims[claimCount].proof = p[3];
   claims[claimCount].status = p[4];
-  claims[claimCount].staffRegNo = p[5];
+  claims[claimCount].staffReg = p[5];
   claims[claimCount].date = p[6];
   claimCount++;
     }
