@@ -55,4 +55,4 @@ int countCommonKeywords(string kw1[], int n1, string kw2[], int n2) {
     }
   }
   return common;
-}0
+}

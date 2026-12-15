@@ -2,6 +2,10 @@
 #include "common.h"
 #include <iostream>
 #include <fstream>
+#include <string>
+#include "2026767.h"
+
+using namespace std;
 
 long long simpleHash (string text) {
     long long hash = 7;
@@ -58,4 +62,70 @@ void loadUsers(User users[], int& userCount) {
         userCount++;
     }
     in.close();
+}
+// Registers a new Student account, checks duplicate IDs and password rules, and saves to users.txt
+void registerUser(User users[], int& userCount) {
+    // Prevent writing past the fixed-size users array
+    if (isFull(userCount, MAX_USERS)) {
+        std::cout << "User limit reached.\n";
+        return;
+    }
+
+    string name = readLine("Enter full name: ");
+    string regNo = readLine("Enter registration number: ");
+
+    // Make sure no two accounts share the same registration number
+    if (isRegNoTaken(users, userCount, regNo)) {
+        std::cout << "Registration number is already taken.\n";
+        return;
+    }
+
+    string pass = readLine("Enter password (min 6 chars): ");
+    string confirm = readLine("Confirm password: ");
+
+    // Check minimum length (6) and matching passwords before hashing
+    if (!isPasswordValid(pass, confirm)) {
+        std::cout << "Password must be at least 6 characters and match confirmation.\n";
+        return;
+    }
+
+    User u;
+    u.regNo = regNo;
+    u.name = name;
+    // Store only the hashed number, never the plain-text password
+    u.passwordHash = simpleHash(pass);
+    u.role = "Student";
+
+    // Place the new user at index userCount, then increase userCount by 1
+    users[userCount] = u;
+    userCount++;
+    saveUsers(users, userCount);
+    std::cout << "Registration successful! Role assigned: Student.\n";
+}
+
+// Checks login credentials up to 3 tries; returns matching index in users[], or -1 if login fails
+int loginUser(User users[], int userCount) {
+    int attempts = 0;
+
+    while (attempts < 3) {
+        string regNo = readLine("Registration No: ");
+        string pass = readLine("Password: ");
+        // Hash the typed password using the same function used during registration
+        long long h = simpleHash(pass);
+
+        // Linear search through all loaded users
+        for (int i = 0; i < userCount; i++) {
+            if (users[i].regNo == regNo && users[i].passwordHash == h) {
+                std::cout << "Welcome, " << users[i].name << " (" << users[i].role << ")!\n";
+                return i;
+            }
+        }
+
+        attempts++;
+        std::cout << "Invalid login. Attempts left: " << (3 - attempts) << "\n";
+    }
+
+    std::cout << "Too many failed login attempts.\n";
+    // -1 is a standard sentinel value meaning "not found / login failed" (since array indices start at 0)
+    return -1;
 }
