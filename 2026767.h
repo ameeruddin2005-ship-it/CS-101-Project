@@ -194,4 +194,133 @@ string chooseCategory(string description) {
     return cats[choice - 1];
 }
 
+// Writes all items to items.txt separated by SEP ('|')
+void saveItems(Item items[], int itemCount) {
+    ofstream out("items.txt");
+    for (int i = 0; i < itemCount; i++) {
+        out << items[i].id << SEP
+            << items[i].type << SEP
+            << items[i].name << SEP
+            << items[i].category << SEP
+            << items[i].description << SEP
+            << items[i].colour << SEP
+            << items[i].location << SEP
+            << items[i].date << SEP
+            << items[i].reporterRegNo << SEP
+            << items[i].status << SEP
+            << items[i].secretDetail << "\n";
+    }
+    out.close();
+}
+
+// Loads saved items from items.txt into the items[] array when the program starts
+void loadItems(Item items[], int& itemCount) {
+    itemCount = 0;
+    ifstream in("items.txt");
+    string line;
+
+    // getline() reads one full record line at a time until end-of-file
+    while (getline(in, line) && itemCount < MAX_ITEMS) {
+        if (line.empty()) continue;
+
+        // There are 11 fields in an Item struct, so there are 10 '|' separators
+        string fields[11];
+        size_t start = 0;
+        int idx = 0;
+
+        while (idx < 10) {
+            size_t barPos = line.find(SEP, start);
+            if (barPos == string::npos) break;
+            fields[idx++] = line.substr(start, barPos - start);
+            start = barPos + 1;
+        }
+        // Last field (secretDetail) runs from after the 10th '|' to the end of the line
+        fields[10] = line.substr(start);
+        if (idx < 10) continue;
+
+        items[itemCount].id = fields[0];
+        items[itemCount].type = fields[1];
+        items[itemCount].name = fields[2];
+        items[itemCount].category = fields[3];
+        items[itemCount].description = fields[4];
+        items[itemCount].colour = fields[5];
+        items[itemCount].location = fields[6];
+        items[itemCount].date = fields[7];
+        items[itemCount].reporterRegNo = fields[8];
+        items[itemCount].status = fields[9];
+        items[itemCount].secretDetail = fields[10];
+        itemCount++;
+    }
+    in.close();
+}
+
+// Collects details for a lost item, assigns an ID, saves it to items.txt
+void reportLostItem(Item items[], int& itemCount, string reporterRegNo) {
+    if (isFull(itemCount, MAX_ITEMS)) {
+        cout << "Item storage is full.\n";
+        return;
+    }
+
+    Item item;
+    item.id = generateItemId(itemCount, "Lost");
+    item.type = "Lost";
+
+    // cleanText() strips/replaces '|' so user input cannot break pipe-delimited saving
+    string name, desc, colour;
+    inputItemDetails(name, desc, colour);
+    item.name = cleanText(name);
+    item.description = cleanText(desc);
+    item.colour = cleanText(colour);
+    item.category = chooseCategory(item.description);
+    item.location = cleanText(readLine("Where was it lost? "));
+
+    string date = readLine("Date lost (DD/MM/YYYY): ");
+    while (!isValidDate(date)) {
+        cout << "Invalid date format. Please use DD/MM/YYYY.\n";
+        date = readLine("Date lost (DD/MM/YYYY): ");
+    }
+    item.date = date;
+    item.reporterRegNo = reporterRegNo;
+    item.status = "Open";
+    item.secretDetail = cleanText(readLine("Secret ownership detail (for verification): "));
+
+    // Post-increment itemCount++ stores at current index, then adds 1 to itemCount
+    items[itemCount++] = item;
+    saveItems(items, itemCount);
+    cout << "Lost item reported! Assigned ID: " << item.id << "\n";
+}
+
+// Collects details for a found item, assigns an ID, saves it to items.txt
+void reportFoundItem(Item items[], int& itemCount, string reporterRegNo) {
+    if (isFull(itemCount, MAX_ITEMS)) {
+        cout << "Item storage is full.\n";
+        return;
+    }
+
+    Item item;
+    item.id = generateItemId(itemCount, "Found");
+    item.type = "Found";
+
+    string name, desc, colour;
+    inputItemDetails(name, desc, colour);
+    item.name = cleanText(name);
+    item.description = cleanText(desc);
+    item.colour = cleanText(colour);
+    item.category = chooseCategory(item.description);
+    item.location = cleanText(readLine("Where was it found? "));
+
+    string date = readLine("Date found (DD/MM/YYYY): ");
+    while (!isValidDate(date)) {
+        cout << "Invalid date format. Please use DD/MM/YYYY.\n";
+        date = readLine("Date found (DD/MM/YYYY): ");
+    }
+    item.date = date;
+    item.reporterRegNo = reporterRegNo;
+    item.status = "Open";
+    item.secretDetail = cleanText(readLine("Secret detail kept hidden from public listings: "));
+
+    items[itemCount++] = item;
+    saveItems(items, itemCount);
+    cout << "Found item reported! Assigned ID: " << item.id << "\n";
+}
 
