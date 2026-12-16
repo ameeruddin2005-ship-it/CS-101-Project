@@ -262,7 +262,7 @@ void reportLostItem(Item items[], int& itemCount, string reporterRegNo) {
     }
 
     Item item;
-    item.id = generateItemId(itemCount, "Lost");
+    item.id = generateItemID(itemCount, "Lost");
     item.type = "Lost";
 
     // cleanText() strips/replaces '|' so user input cannot break pipe-delimited saving
@@ -298,7 +298,7 @@ void reportFoundItem(Item items[], int& itemCount, string reporterRegNo) {
     }
 
     Item item;
-    item.id = generateItemId(itemCount, "Found");
+    item.id = generateItemID(itemCount, "Found");
     item.type = "Found";
 
     string name, desc, colour;
