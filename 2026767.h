@@ -324,3 +324,41 @@ void reportFoundItem(Item items[], int& itemCount, string reporterRegNo) {
     cout << "Found item reported! Assigned ID: " << item.id << "\n";
 }
 
+// Displays all reported items (note: secretDetail is intentionally NOT printed publicly)
+void viewAllItems(Item items[], int itemCount) {
+    cout << "\n--- All Reported Items (" << itemCount << ") ---\n";
+    if (itemCount == 0) {
+        cout << "No items reported yet.\n";
+        return;
+    }
+
+    for (int i = 0; i < itemCount; i++) {
+        cout << (i + 1) << ". [" << items[i].id << "] (" << items[i].type << ") "
+             << items[i].name << " | Cat: " << items[i].category
+             << " | Colour: " << items[i].colour
+             << " | Loc: " << items[i].location
+             << " | Date: " << items[i].date
+             << " | Status: " << items[i].status << "\n";
+    }
+}
+
+// Allows changing an item's status (e.g., Open, Claimed, Returned, Closed) and saving to disk
+void updateItemStatus(Item items[], int itemCount) {
+    string targetId = readLine("Enter Item ID to update status: ");
+
+    for (int i = 0; i < itemCount; i++) {
+        if (items[i].id == targetId) {
+            cout << "Current status of " << items[i].id << ": " << items[i].status << "\n";
+            cout << "1. Open\n2. Claimed\n3. Returned\n4. Closed\n";
+            int choice = readInt("Select new status (1-4): ", 1, 4);
+
+            string statuses[4] = {"Open", "Claimed", "Returned", "Closed"};
+            items[i].status = statuses[choice - 1];
+            saveItems(items, itemCount);
+            cout << "Status updated to " << items[i].status << ".\n";
+            return;
+        }
+    }
+
+    cout << "Item ID not found.\n";
+}
