@@ -120,3 +120,59 @@ void createNotification(Notification notifs[], int& notifCount, string receiverR
     notifs[notifCount++] = n;
     saveNotifications(notifs, notifCount);
 }
+// Searches item ID, name, description, and colour for a case-insensitive keyword match
+void searchByKeyword(Item items[], int itemCount) {
+    // Convert search word to lowercase once before looping over all items
+    string key = toLowerStr(readLine("Enter keyword to search: "));
+    bool foundAny = false;
+
+    cout << "\n--- Keyword Search Results ---\n";
+    for (int i = 0; i < itemCount; i++) {
+        string lowId = toLowerStr(items[i].id);
+        string lowName = toLowerStr(items[i].name);
+        string lowDesc = toLowerStr(items[i].description);
+        string lowCol = toLowerStr(items[i].colour);
+
+        // .find(key) != string::npos checks if key appears anywhere inside that field
+        if (lowId.find(key) != string::npos ||
+            lowName.find(key) != string::npos ||
+            lowDesc.find(key) != string::npos ||
+            lowCol.find(key) != string::npos) {
+            foundAny = true;
+            cout << items[i].id << " [" << items[i].type << "] - " << items[i].name
+                 << " | Cat: " << items[i].category
+                 << " | Loc: " << items[i].location
+                 << " | Status: " << items[i].status << "\n";
+        }
+    }
+
+    if (!foundAny) {
+        cout << "No matching items found.\n";
+    }
+}
+
+// Filters items by one of the 5 fixed categories
+void searchByCategory(Item items[], int itemCount) {
+    cout << "1. Electronics\n2. ID & Cards\n3. Bags & Wallets\n4. Books & Stationery\n5. Keys & Accessories\n";
+    int choice = readInt("Choose category (1-5): ", 1, 5);
+    string cats[5] = {
+        "Electronics", "ID & Cards", "Bags & Wallets", "Books & Stationery", "Keys & Accessories"
+    };
+    string selected = cats[choice - 1];
+    bool foundAny = false;
+
+    cout << "\n--- Items in " << selected << " ---\n";
+    for (int i = 0; i < itemCount; i++) {
+        if (items[i].category == selected) {
+            foundAny = true;
+            cout << items[i].id << " [" << items[i].type << "] - " << items[i].name
+                 << " | Colour: " << items[i].colour
+                 << " | Loc: " << items[i].location
+                 << " | Status: " << items[i].status << "\n";
+        }
+    }
+
+    if (!foundAny) {
+        cout << "No items in this category.\n";
+    }
+}
