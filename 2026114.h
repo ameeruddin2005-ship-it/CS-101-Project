@@ -164,4 +164,5 @@ void removeUser(User users[], int& userCount) {
             return;
         }
     } 
+    cout << "User with Registration No " << targetRegNo << " not found.\n";
 }
