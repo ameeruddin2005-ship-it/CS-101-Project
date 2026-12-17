@@ -63,6 +63,7 @@ void loadUsers(User users[], int& userCount) {
     }
     in.close();
 }
+
 // Registers a new Student account, checks duplicate IDs and password rules, and saves to users.txt
 void registerUser(User users[], int& userCount) {
     // Prevent writing past the fixed-size users array
@@ -128,4 +129,39 @@ int loginUser(User users[], int userCount) {
     std::cout << "Too many failed login attempts.\n";
     // -1 is a standard sentinel value meaning "not found / login failed" (since array indices start at 0)
     return -1;
+}
+
+// Displays every registered user in the system (without showing password hashes)
+void viewAllUsers(User users[], int userCount) {
+    cout << "\n--- Registered Users (" << userCount << ") ---\n";
+    for (int i = 0; i < userCount; i++) {
+        cout << (i + 1) << ". Reg No: " << users[i].regNo
+             << " | Name: " << users[i].name
+             << " | Role: " << users[i].role << "\n";
+    }
+}
+
+// Removes a non-admin user by registration number and shifts remaining elements left
+void removeUser(User users[], int& userCount) {
+    string targetRegNo = readLine("Enter Registration No to remove: ");
+
+    for (int i = 0; i < userCount; i++) {
+        if (users[i].regNo == targetRegNo) {
+            // Prevent deleting the built-in Admin account
+            if (users[i].role == "Admin") {
+                cout << "Cannot remove an Admin account.\n";
+                return;
+            }
+
+            // Shift elements after index i one slot to the left to close the gap in the array
+            for (int j = i; j < userCount - 1; j++) {
+                users[j] = users[j + 1];
+            }
+            // Decrease userCount because one record was removed
+            userCount--;
+            saveUsers(users, userCount);
+            cout << "User removed successfully.\n";
+            return;
+        }
+    } 
 }
