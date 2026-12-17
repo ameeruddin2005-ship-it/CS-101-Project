@@ -166,3 +166,40 @@ void removeUser(User users[], int& userCount) {
     } 
     cout << "User with Registration No " << targetRegNo << " not found.\n";
 }
+
+// Searches users[] for regNo and returns its array index, or -1 if not found
+int findUserIndex(User users[], int userCount, string regNo) {
+    for (int i = 0; i < userCount; i++) {
+        if (users[i].regNo == regNo) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// Lets a logged-in user verify their old password and set a new hashed password
+void changePassword(User users[], int userCount, int userIdx) {
+    // Bounds check ensures userIdx points to a valid element in users[]
+    if (userIdx < 0 || userIdx >= userCount) {
+        cout << "Invalid user session.\n";
+        return;
+    }
+
+    string currentPass = readLine("Enter current password: ");
+    if (simpleHash(currentPass) != users[userIdx].passwordHash) {
+        cout << "Current password is incorrect.\n";
+        return;
+    }
+
+    string newPass = readLine("Enter new password (min 6 chars): ");
+    string confirmPass = readLine("Confirm new password: ");
+
+    if (!isPasswordValid(newPass, confirmPass)) {
+        cout << "New password must be at least 6 characters and match confirmation.\n";
+        return;
+    }
+
+    // Overwrite only the stored hash—never save raw passwords
+    users[userIdx].passwordHash = simpleHash(newPass);
+    saveUsers(users, userCount);
+    cout << "Password updated successfully.\n";
