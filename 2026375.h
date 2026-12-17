@@ -176,3 +176,73 @@ void searchByCategory(Item items[], int itemCount) {
         cout << "No items in this category.\n";
     }
 }
+// Compares a lost item against open found items using category, colour, and shared keywords
+void matchLostItem(Item items[], int itemCount) {
+    string lostId = readLine("Enter your Lost Item ID (e.g., LST-1001): ");
+    int lostIdx = -1;
+
+    for (int i = 0; i < itemCount; i++) {
+        if (items[i].id == lostId && items[i].type == "Lost") {
+            lostIdx = i;
+            break;
+        }
+    }
+
+    if (lostIdx == -1) {
+        cout << "Lost item with that ID not found.\n";
+        return;
+    }
+
+    const int MAX_KW = 20;
+    string lostKw[MAX_KW];
+    int nLost = extractKeywords(items[lostIdx], lostKw, MAX_KW);
+    string lostColour = toLowerStr(items[lostIdx].colour);
+
+    cout << "\n--- Potential Found Matches for " << items[lostIdx].id << " ---\n";
+    bool anyMatch = false;
+
+    for (int j = 0; j < itemCount; j++) {
+        if (items[j].type != "Found" || items[j].status != "Open") continue;
+
+        string foundKw[MAX_KW];
+        int nFound = extractKeywords(items[j], foundKw, MAX_KW);
+        int common = countCommonKeywords(lostKw, nLost, foundKw, nFound);
+
+        // Simple rule-based score: +3 for matching category, +2 for matching colour, +2 per shared keyword
+        int score = 0;
+        if (items[j].category == items[lostIdx].category) score += 3;
+        if (!lostColour.empty() && toLowerStr(items[j].colour) == lostColour) score += 2;
+        score += common * 2;
+
+        if (score >= 2) {
+            anyMatch = true;
+            cout << items[j].id << " - " << items[j].name
+                 << " | Score: " << score
+                 << " | Common words: " << common
+                 << " | Loc: " << items[j].location << "\n";
+        }
+    }
+
+    if (!anyMatch) {
+        cout << "No close matches found yet.\n";
+    }
+}
+
+// Displays notifications addressed to a specific user (identified by userRegNo)
+void viewNotifications(Notification notifs[], int notifCount, string userRegNo) {
+    cout << "\n--- Notifications for " << userRegNo << " ---\n";
+    bool any = false;
+
+    for (int i = 0; i < notifCount; i++) {
+        if (notifs[i].receiverRegNo == userRegNo) {
+            any = true;
+            // Show [NEW] for unread notifications and [READ] for already-read ones
+            string tag = notifs[i].isRead ? "[READ]" : "[NEW] ";
+            cout << tag << " (" << notifs[i].date << ") " << notifs[i].message << "\n";
+        }
+    }
+
+    if (!any) {
+        cout << "No notifications.\n";
+    }
+}
