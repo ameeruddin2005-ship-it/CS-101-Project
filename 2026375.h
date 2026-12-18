@@ -246,3 +246,24 @@ void viewNotifications(Notification notifs[], int notifCount, string userRegNo) 
         cout << "No notifications.\n";
     }
 }
+
+// Counts unread notifications for a user so menus can show a badge like "[2 new]"
+int unreadCount(Notification notifs[], int notifCount, string userRegNo) {
+    int count = 0;
+    for (int i = 0; i < notifCount; i++) {
+        if (notifs[i].receiverRegNo == userRegNo && !notifs[i].isRead) {
+            count++;
+        }
+    }
+    return count;
+}
+
+// Prints a clean divider before match results
+void printMatchBanner(string lostId) {
+    cout << "\n=============================================\n";
+    cout << " Potential Matches for Lost ID: " << lostId << "\n";
+    cout << "=============================================\n";
+}// Prints a consistent header for keyword, category, and status search outputs
+void printSearchHeader(string title) {
+    cout << "\n--- " << title << " ---\n";
+}
