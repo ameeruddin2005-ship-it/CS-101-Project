@@ -230,3 +230,12 @@ void printStudentMenu(const User& currentUser) {
     cout << "7. Submit Claim\n8. View My Claims\n9. View Notifications\n";
     cout << "10. Mark Notifications Read\n11. Change Password\n0. Logout\n";
 }
+// Returns true if at least one Admin account remains (optionally ignoring excludeRegNo)
+bool hasAdminAccount(User users[], int userCount, string excludeRegNo) {
+    for (int i = 0; i < userCount; i++) {
+        if (users[i].role == "Admin" && users[i].regNo != excludeRegNo) {
+            return true;
+        }
+    }
+    return false;
+}
