@@ -362,3 +362,46 @@ void updateItemStatus(Item items[], int itemCount) {
 
     cout << "Item ID not found.\n";
 }
+
+// Filters items by status (Open, Claimed, Returned, Closed)
+void searchByStatus(Item items[], int itemCount) {
+    cout << "1. Open\n2. Claimed\n3. Returned\n4. Closed\n";
+    int choice = readInt("Choose status (1-4): ", 1, 4);
+    string statuses[4] = {"Open", "Claimed", "Returned", "Closed"};
+    string target = statuses[choice - 1];
+    bool any = false;
+
+    cout << "\n--- Items with Status: " << target << " ---\n";
+    for (int i = 0; i < itemCount; i++) {
+        if (items[i].status == target) {
+            any = true;
+            printItemDetails(items[i], false);
+        }
+    }
+    if (!any) {
+        cout << "No items found with status " << target << ".\n";
+    }
+}
+
+// Centralizes item printing; showSecret is true only for staff reviewing a claim
+void printItemDetails(const Item& item, bool showSecret) {
+    cout << "[" << item.id << "] (" << item.type << ") " << item.name
+         << " | Cat: " << item.category
+         << " | Colour: " << item.colour
+         << " | Loc: " << item.location
+         << " | Date: " << item.date
+         << " | Status: " << item.status << "\n";
+    if (showSecret) {
+        cout << "    Secret Verification Detail: " << item.secretDetail << "\n";
+    }
+}
+
+// Returns the index of itemId in items[], or -1 if not found
+int findItemIndex(Item items[], int itemCount, string itemId) {
+    for (int i = 0; i < itemCount; i++) {
+        if (items[i].id == itemId) {
+            return i;
+        }
+    }
+    return -1;
+}
