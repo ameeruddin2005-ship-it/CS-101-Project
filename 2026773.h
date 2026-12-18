@@ -61,7 +61,7 @@ string inputClaimProof() {
 
 void submitClaim(Claim claims[], int& claimCount, Item items[], int itemCount, string claimantRegNo) {
     if (isFull(claimCount, MAX_CLAIMS)) {
-        cout << "Claims storage full.\n";
+        cout << "Claims storage full "<<endl;
         return;
     }
     string itemId = readLine("Enter Found Item ID to claim: ");
@@ -73,7 +73,7 @@ void submitClaim(Claim claims[], int& claimCount, Item items[], int itemCount, s
         }
     }
     if (!foundOpen) {
-        cout << "Open found item with that ID not found.\n";
+        cout << "Open found item with that ID not found."<<endl;
         return;
     }
 
@@ -89,10 +89,9 @@ void submitClaim(Claim claims[], int& claimCount, Item items[], int itemCount, s
     c.status = "Pending";
     c.staffRegNo = "N/A";
     c.date = date;
-
     claims[claimCount++] = c;
     saveClaims(claims, claimCount);
-    cout << "Claim submitted (" << c.claimId << "). Awaiting staff verification.\n";
+    cout << "Claim submitted (" << c.claimId << "). Awaiting staff verification."<<endl;
 }
 
 void viewPendingClaims(Claim claims[], int claimCount) {
@@ -100,39 +99,33 @@ void viewPendingClaims(Claim claims[], int claimCount) {
     bool any = false;
     for (int i = 0; i < claimCount; i++) {
         if (claims[i].status == "Pending") {
-            any = true;
-            cout << claims[i].claimId << " | Item: " << claims[i].itemId
-                 << " | By: " << claims[i].claimantRegNo
-                 << " | Proof: " << claims[i].proof << "\n";
+       any = true;
+            cout<<claims[i].claimId<<" | Item: "<<claims[i].itemId<< " | By: "<<claims[i].claimantRegNo<<" | Proof: " << claims[i].proof << "\n";
         }
     }
     if (!any) cout << "No pending claims.\n";
 }
 
-void markAsReturned(Item items[], int itemCount, string itemId,
-                    Notification notifs[], int& notifCount, string receiverRegNo,
-                    string returnDate) {
+void markAsReturned(Item items[], int itemCount, string itemId,  Notification notifs[], int& notifCount, string receiverRegNo, string returnDate) {
     for (int i = 0; i < itemCount; i++) {
         if (items[i].id == itemId) {
             items[i].status = "Returned";
             saveItems(items, itemCount);
-            createNotification(notifs, notifCount, receiverRegNo,
-                               "Your claim for item " + itemId + " was APPROVED and marked Returned on " + returnDate + ".",
+            createNotification(notifs, notifCount, receiverRegNo,"Your claim for item " + itemId + " was APPROVED and marked Returned on " + returnDate + ".",
                               returnDate);
             return;
         }
     }
 }
 
-void reviewClaim(Claim claims[], int claimCount, Item items[], int itemCount,
-                 Notification notifs[], int& notifCount, string staffRegNo) {
+void reviewClaim(Claim claims[], int claimCount, Item items[], int itemCount, Notification notifs[], int& notifCount, string staffRegNo) {
     string claimId = readLine("Enter Claim ID to review: ");
     for (int i = 0; i < claimCount; i++) {
      if (claims[i].claimId == claimId && claims[i].status == "Pending") {
     for (int j = 0; j < itemCount; j++) {
      if (items[j].id == claims[i].itemId) {
-      cout << "Item: " << items[j].name << " | Secret Detail: " << items[j].secretDetail << "\n";
-       cout << "Claimant Proof: " << claims[i].proof << "\n";
+     cout << "Item: "<< items[j].name << " | Secret Detail: " << items[j].secretDetail << "\n";
+    cout << "Claimant Proof: " << claims[i].proof << "\n";
          }
  }
   int decision = readInt("1. Approve\n2. Reject\nChoice: ", 1, 2);
@@ -166,8 +159,7 @@ void viewClaimsByUser(Claim claims[], int claimCount, string claimantRegNo) {
     for (int i = 0; i < claimCount; i++) {
         if (claims[i].claimantRegNo == claimantRegNo) {
         any = true;
-            cout << claims[i].claimId << " | Item: " << claims[i].itemId
-       << " | Status: " << claims[i].status
+            cout << claims[i].claimId<< " | Item: "<<claims[i].itemId<<" | Status: " << claims[i].status
          << " | Date: " << claims[i].date << "\n";
         }
     }
@@ -198,11 +190,48 @@ void backupData() {
     system("mkdir backup 2>/dev/null");
     // Copy all four text files into backup/ (on macOS you can also use "cp ... backup/")
     int status = system("cp users.txt items.txt claims.txt notifications.txt backup/ 2>/dev/null");
-    if (status == 0) {
+    if (status == 0)
+    {
      cout << "Backup completed into ./backup/\n";
     } else {
-     cout << "Backup command finished with status code " << status
-     << " (check file paths or OS copy command).\n";
+     cout<<"Backup command finished with status code"<< status
+     << " (check file paths or OS copy command)."<<endl;
     }
+}
+// Marks all notifications belonging to userRegNo as read and saves notifications.txt
+void markNotificationsRead(Notification notifs[], int notifCount, string userRegNo) {
+    int updated = 0;
+    for (int i = 0; i < notifCount; i++) {
+    if (notifs[i].receiverRegNo == userRegNo && !notifs[i].isRead) {
+    notifs[i].isRead = true;
+     updated++;
+        }
+    }
+    if (updated > 0) {
+     saveNotifications(notifs, notifCount);
+     cout << "Marked " << updated << " notification(s) as read."<<endl;
+    } else {
+     cout << "No unread notifications to mark."<<endl;
+    }
+}
+// Prints counts of users, lost/found/returned items, and pending/approved/rejected claims
+void printSummaryReport(User users[], int userCount, Item items[], int itemCount,Claim claims[], int claimCount) {
+    int lostCount = 0, foundCount = 0, returnedCount = 0;
+    for (int i = 0; i < itemCount; i++) {
+        if (items[i].type == "Lost") lostCount++;
+        else if (items[i].type == "Found") foundCount++;
+        if (items[i].status == "Returned") returnedCount++;
+    }
+    int pendingClaims = 0, approvedClaims = 0, rejectedClaims = 0;
+    for (int i = 0; i < claimCount; i++) {
+    if (claims[i].status == "Pending") pendingClaims++;
+ else if (claims[i].status == "Approved") approvedClaims++;
+ else if (claims[i].status == "Rejected") rejectedClaims++;
+    }
+    cout << "\n========== SYSTEM SUMMARY REPORT ==========\n";
+    cout << "Total Users:" <<userCount<<endl;
+    cout << "Total Items:" <<itemCount<< " (Lost: "<<lostCount << ", Found: " << foundCount << ", Returned: " << returnedCount <<endl;
+    cout << "Total Claims:"<<claimCount << " (Pending:"<<pendingClaims << ", Approved: " << approvedClaims << ", Rejected:"<<rejectedClaims<<endl;
+    cout << "==========================================="<<endl;
 }
   
