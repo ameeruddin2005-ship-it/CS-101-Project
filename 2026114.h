@@ -199,12 +199,7 @@ void changePassword(User users[], int userCount, int userIdx) {
         return;
     }
 
-    // Overwrite only the stored hash—never save raw passwords
-    users[userIdx].passwordHash = simpleHash(newPass);
-    saveUsers(users, userCount);
-    cout << "Password updated successfully.\n";
-
-    // Lets an Admin upgrade a Student account to "Security" or "Admin" and persist to users.txt
+// Lets an Admin upgrade a Student account to "Security" or "Admin" and persist to users.txt
 void promoteToStaff(User users[], int userCount) {
     string targetRegNo = readLine("Enter Registration No to update role: ");
     int idx = findUserIndex(users, userCount, targetRegNo);
