@@ -203,3 +203,30 @@ void changePassword(User users[], int userCount, int userIdx) {
     users[userIdx].passwordHash = simpleHash(newPass);
     saveUsers(users, userCount);
     cout << "Password updated successfully.\n";
+
+    // Lets an Admin upgrade a Student account to "Security" or "Admin" and persist to users.txt
+void promoteToStaff(User users[], int userCount) {
+    string targetRegNo = readLine("Enter Registration No to update role: ");
+    int idx = findUserIndex(users, userCount, targetRegNo);
+
+    if (idx == -1) {
+        cout << "User not found.\n";
+        return;
+    }
+
+    cout << "1. Student\n2. Security\n3. Admin\n";
+    int choice = readInt("Select new role (1-3): ", 1, 3);
+    string roles[3] = {"Student", "Security", "Admin"};
+    users[idx].role = roles[choice - 1];
+    saveUsers(users, userCount);
+    cout << "Updated " << users[idx].regNo << " to role: " << users[idx].role << "\n";
+}
+
+// Prints the menu options available to a logged-in Student (const& avoids copying the struct)
+void printStudentMenu(const User& currentUser) {
+    cout << "\n=== Student Menu (" << currentUser.name << ") ===\n";
+    cout << "1. Report Lost Item\n2. Report Found Item\n3. View All Items\n";
+    cout << "4. Search by Keyword\n5. Search by Category\n6. Match Lost Item\n";
+    cout << "7. Submit Claim\n8. View My Claims\n9. View Notifications\n";
+    cout << "10. Mark Notifications Read\n11. Change Password\n0. Logout\n";
+}
