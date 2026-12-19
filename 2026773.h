@@ -158,3 +158,48 @@ void reviewClaim(Claim claims[], int claimCount, Item items[], int itemCount,
     }
     cout << "Pending claim not found.\n";
 }
+// Restores all 4 data files from ./backup/ and reloads arrays into memory
+void restoreBackup(User users[], int& userCount, Item items[], int& itemCount,
+                   Claim claims[], int& claimCount, Notification notifs[], int& notifCount) {
+    int status = system("cp backup/users.txt backup/items.txt backup/claims.txt backup/notifications.txt . 2>/dev/null");
+    if (status != 0) {
+        cout << "Restore failed. Make sure ./backup/ contains all 4 data files.\n";
+        return;
+    }
+
+    // Reload from disk so in-memory arrays match the restored text files
+    loadUsers(users, userCount);
+    loadItems(items, itemCount);
+    loadClaims(claims, claimCount);
+    loadNotifications(notifs, notifCount);
+    cout << "Backup restored and reloaded into memory.\n";
+}
+void exportReportToFile(User users[], int userCount, Item items[], int itemCount, Claim claims[], int claimCount) {
+    ofstream out("report.txt");
+    if (!out) {
+        cout << "Could not create report.txt.\n";
+        return;
+    }
+
+    int lostCount = 0, foundCount = 0, returnedCount = 0;
+    for (int i = 0; i < itemCount; i++) {
+        if (items[i].type == "Lost") lostCount++;
+        else if (items[i].type == "Found") foundCount++;
+        if (items[i].status == "Returned") returnedCount++;
+    }
+
+    int pendingClaims = 0, approvedClaims = 0, rejectedClaims = 0;
+    for (int i = 0; i < claimCount; i++) {
+        if (claims[i].status == "Pending") pendingClaims++;
+        else if (claims[i].status == "Approved") approvedClaims++;
+        else if (claims[i].status == "Rejected") rejectedClaims++;
+    }
+
+    out << "Smart Lost & Found System - Summary Report\n";
+    out << "Users: " << userCount << "\n";
+    out << "Items: " << itemCount << " (Lost: " << lostCount << ", Found: " << foundCount << ", Returned: " << returnedCount << ")\n";
+    out << "Claims: " << claimCount << " (Pending: " << pendingClaims << ", Approved: " << approvedClaims << ", Rejected: " << rejectedClaims << ")\n";
+    out.close();
+
+    cout << "Exported summary to report.txt\n";
+}
