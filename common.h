@@ -5,6 +5,10 @@
 #include <iomanip>
 #include <algorithm>
 #include <cstdlib>
+#include "2026767.h"
+#include "2026773.h"
+#include "2026114.h"
+#include "2026375.h"
 
 using namespace std;
 
