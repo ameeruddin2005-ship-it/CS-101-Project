@@ -1,18 +1,11 @@
-#pragma once
+#ifndef U_COMMON_H
+#define U_COMMON_H
 #include "common.h"
-#include <iostream>
-#include <fstream>
-#include <string>
-#include <cctype>
-#include <iomanip>
-#include <algorithm>
-#include <cstdlib>
-
 
 string cleanText(string input){
     for(int i = 0; i <(int)input.length(); i++){
         if (input[i] == SEP){
-            input[i] == '/';
+            input[i] = '/';
         }
     }
     return input;
@@ -363,6 +356,19 @@ void updateItemStatus(Item items[], int itemCount) {
     cout << "Item ID not found.\n";
 }
 
+// Centralizes item printing; showSecret is true only for staff reviewing a claim
+void printItemDetails(const Item& item, bool showSecret) {
+    cout << "[" << item.id << "] (" << item.type << ") " << item.name
+         << " | Cat: " << item.category
+         << " | Colour: " << item.colour
+         << " | Loc: " << item.location
+         << " | Date: " << item.date
+         << " | Status: " << item.status << "\n";
+    if (showSecret) {
+        cout << "    Secret Verification Detail: " << item.secretDetail << "\n";
+    }
+}
+
 // Filters items by status (Open, Claimed, Returned, Closed)
 void searchByStatus(Item items[], int itemCount) {
     cout << "1. Open\n2. Claimed\n3. Returned\n4. Closed\n";
@@ -383,19 +389,6 @@ void searchByStatus(Item items[], int itemCount) {
     }
 }
 
-// Centralizes item printing; showSecret is true only for staff reviewing a claim
-void printItemDetails(const Item& item, bool showSecret) {
-    cout << "[" << item.id << "] (" << item.type << ") " << item.name
-         << " | Cat: " << item.category
-         << " | Colour: " << item.colour
-         << " | Loc: " << item.location
-         << " | Date: " << item.date
-         << " | Status: " << item.status << "\n";
-    if (showSecret) {
-        cout << "    Secret Verification Detail: " << item.secretDetail << "\n";
-    }
-}
-
 // Returns the index of itemId in items[], or -1 if not found
 int findItemIndex(Item items[], int itemCount, string itemId) {
     for (int i = 0; i < itemCount; i++) {
@@ -405,3 +398,4 @@ int findItemIndex(Item items[], int itemCount, string itemId) {
     }
     return -1;
 }
+#endif

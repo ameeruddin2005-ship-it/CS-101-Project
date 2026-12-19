@@ -1,9 +1,6 @@
-#pragma once
+#ifndef A_COMMON_H
+#define A_COMMON_H
 #include "common.h"
-#include <iostream>
-#include <fstream>
-#include <string>
-#include "2026767.h"
 
 using namespace std;
 
@@ -198,7 +195,7 @@ void changePassword(User users[], int userCount, int userIdx) {
         cout << "New password must be at least 6 characters and match confirmation.\n";
         return;
     }
-
+}
 // Lets an Admin upgrade a Student account to "Security" or "Admin" and persist to users.txt
 void promoteToStaff(User users[], int userCount) {
     string targetRegNo = readLine("Enter Registration No to update role: ");
@@ -234,3 +231,4 @@ bool hasAdminAccount(User users[], int userCount, string excludeRegNo) {
     }
     return false;
 }
+#endif

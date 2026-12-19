@@ -1,5 +1,7 @@
-#pragma once
+#ifndef M_COMMON_H
+#define M_COMMON_H
 #include "common.h"
+
 // Match Search
 bool isStopWord(string w) {
   string stops [13] = {"the" , "and" , "with" , "for" , "from" , "that" , "this" , "a" , "an" , "in" , "on" , "of" , "to" };
@@ -267,3 +269,4 @@ void printMatchBanner(string lostId) {
 void printSearchHeader(string title) {
     cout << "\n--- " << title << " ---\n";
 }
+#endif

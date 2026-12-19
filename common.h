@@ -1,4 +1,5 @@
-#pragma once
+#ifndef COMMON_H
+#define COMMON_H
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -62,3 +63,9 @@ struct MatchResult {
     Item foundItem;
     double score;
 };
+
+#include "2026767.h"
+#include "2026114.h"
+#include "2026375.h"
+#include "2026773.h"
+#endif
