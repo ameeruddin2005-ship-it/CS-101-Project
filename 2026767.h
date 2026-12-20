@@ -398,4 +398,101 @@ int findItemIndex(Item items[], int itemCount, string itemId) {
     }
     return -1;
 }
+
+string chooseLocation() {
+    cout << "1. Central Library\n2. CS / AI Block\n3. Cafeteria\n4. Main Auditorium\n5. Sports Ground\n";
+    int choice = readInt("Select campus location (1-5): ", 1, 5);
+    string locs[5] = {"Central Library", "CS / AI Block", "Cafeteria", "Main Auditorium", "Sports Ground"};
+    return locs[choice - 1];
+}
+
+string inputStorageLocation() {
+    cout << "Where is the found item kept now?\n1. With Finder\n2. Handed to Security Office\n";
+    int c = readInt("Choose (1-2): ", 1, 2);
+    return (c == 1) ? "With Finder" : "Security Office";
+}
+
+string inputSecretDetail() {
+    return readLine("Enter a secret verification detail (sticker, lockscreen, mark, inside item): ");
+}
+
+long long dateToSerialDays(string date) {
+    if (!isValidDate(date)) return 0;
+    int d = stoi(date.substr(0, 2));
+    int m = stoi(date.substr(3, 2));
+    int y = stoi(date.substr(6, 4));
+    long long total = 0;
+    for (int yr = 1900; yr < y; yr++) total += isLeapYear(yr) ? 366 : 365;
+    int daysInMonth[13] = {0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    for (int mo = 1; mo < m; mo++) {
+        total += daysInMonth[mo];
+        if (mo == 2 && isLeapYear(y)) total += 1;
+    }
+    return total + d;
+}
+
+void mergeByDateDesc(Item arr[], int left, int mid, int right) {
+    int n1 = mid - left + 1, n2 = right - mid;
+    Item* L = new Item[n1];
+    Item* R = new Item[n2];
+    for (int i = 0; i < n1; i++) L[i] = arr[left + i];
+    for (int j = 0; j < n2; j++) R[j] = arr[mid + 1 + j];
+    int i = 0, j = 0, k = left;
+    while (i < n1 && j < n2) {
+        if (dateToSerialDays(L[i].date) >= dateToSerialDays(R[j].date)) arr[k++] = L[i++];
+        else arr[k++] = R[j++];
+    }
+    while (i < n1) arr[k++] = L[i++];
+    while (j < n2) arr[k++] = R[j++];
+    delete[] L;
+    delete[] R;
+}
+
+void sortItemsByDate(Item arr[], int left, int right) {
+    if (left >= right) return;
+    int mid = left + (right - left) / 2;
+    sortItemsByDate(arr, left, mid);
+    sortItemsByDate(arr, mid + 1, right);
+    mergeByDateDesc(arr, left, mid, right);
+}
+
+int binarySearchById(Item sortedById[], int low, int high, string targetId) {
+    if (low > high) return -1;
+    int mid = low + (high - low) / 2;
+    if (sortedById[mid].id == targetId) return mid;
+    if (targetId < sortedById[mid].id) return binarySearchById(sortedById, low, mid - 1, targetId);
+    return binarySearchById(sortedById, mid + 1, high, targetId);
+}
+
+void editOwnItem(Item items[], int itemCount, string userRegNo, string role) {
+    string id = readLine("Enter Item ID to edit: ");
+    for (int i = 0; i < itemCount; i++) {
+        if (items[i].id == id) {
+            bool allowed = (role == "Admin") || (items[i].reporterRegNo == userRegNo && items[i].status == "Open");
+            if (!allowed) { cout << "You can only edit your own Open report.\n"; return; }
+            inputItemDetails(items[i].name, items[i].description, items[i].colour);
+            items[i].category = chooseCategory(items[i].description);
+            items[i].location = chooseLocation();
+            saveItems(items, itemCount);
+            cout << "Item updated.\n";
+            return;
+        }
+    }
+    cout << "Item not found.\n";
+}
+
+void deleteItem(Item items[], int& itemCount, string id, string userRegNo, string role) {
+    for (int i = 0; i < itemCount; i++) {
+        if (items[i].id == id) {
+            bool allowed = (role == "Admin") || (items[i].reporterRegNo == userRegNo && items[i].status == "Open");
+            if (!allowed) { cout << "Cannot delete this item (either not yours or not Open).\n"; return; }
+            for (int j = i; j < itemCount - 1; j++) items[j] = items[j + 1];
+            itemCount--;
+            saveItems(items, itemCount);
+            cout << "Item deleted.\n";
+            return;
+        }
+    }
+    cout << "Item ID not found.\n";
+}
 #endif
