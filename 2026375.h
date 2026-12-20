@@ -269,7 +269,6 @@ void printMatchBanner(string lostId) {
 void printSearchHeader(string title) {
     cout << "\n--- " << title << " ---\n";
 }
-#endif
 int countUnread(Notification notifs[], int notifCount, string regNo) {
     int unread = 0;
     for (int i = 0; i < notifCount; i++) {
@@ -428,3 +427,4 @@ void filterByDateRange(Item items[], int itemCount, string viewerRole) {
     }
     displayItemsTable(matched, mCount, viewerRole);
 }
+#endif
