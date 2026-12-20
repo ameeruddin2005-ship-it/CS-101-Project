@@ -231,4 +231,17 @@ bool hasAdminAccount(User users[], int userCount, string excludeRegNo) {
     }
     return false;
 }
+
+void createDefaultAdmin(User users[], int& userCount) {
+    if (userCount == 0 && !isFull(userCount, MAX_USERS)) {
+        users[0].regNo = "ADMIN-01";
+        users[0].name = "System Admin";
+        users[0].passwordHash = simpleHash("admin123");
+        users[0].role = "Admin";
+        userCount = 1;
+        saveUsers(users, userCount);
+        cout << "[Info] Default Admin created -> Reg No: ADMIN-01 | Pass: admin123\n";
+    }
+}
+
 #endif
