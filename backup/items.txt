@@ -1,0 +1,2 @@
+LST-1001|Lost|Pen|Books & Stationery|Green colour uniball pen|green|Central Library|20/12/2026|2026114|Open|N/A
+FND-1002|Found|Pen|Books & Stationery|Green colour uniball pen|green|Central Library|20/12/2026|2026114|Returned|broken cap

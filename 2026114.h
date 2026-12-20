@@ -128,16 +128,6 @@ int loginUser(User users[], int userCount) {
     return -1;
 }
 
-// Displays every registered user in the system (without showing password hashes)
-void viewAllUsers(User users[], int userCount) {
-    cout << "\n--- Registered Users (" << userCount << ") ---\n";
-    for (int i = 0; i < userCount; i++) {
-        cout << (i + 1) << ". Reg No: " << users[i].regNo
-             << " | Name: " << users[i].name
-             << " | Role: " << users[i].role << "\n";
-    }
-}
-
 // Removes a non-admin user by registration number and shifts remaining elements left
 void removeUser(User users[], int& userCount) {
     string targetRegNo = readLine("Enter Registration No to remove: ");
