@@ -270,3 +270,161 @@ void printSearchHeader(string title) {
     cout << "\n--- " << title << " ---\n";
 }
 #endif
+int countUnread(Notification notifs[], int notifCount, string regNo) {
+    int unread = 0;
+    for (int i = 0; i < notifCount; i++) {
+        if (notifs[i].receiverRegNo == regNo && !notifs[i].isRead) unread++;
+    }
+    return unread;
+}
+
+void showNotifications(Notification notifs[], int notifCount, string regNo) {
+    cout << "\n--- Your Notifications ---\n";
+    bool found = false;
+    for (int i = 0; i < notifCount; i++) {
+        if (notifs[i].receiverRegNo == regNo) {
+            found = true;
+            cout << "[" << (notifs[i].isRead ? "READ" : "UNREAD") << "] "
+                 << notifs[i].date << " | " << notifs[i].message << "\n";
+        }
+    }
+    if (!found) cout << "No notifications.\n";
+}
+
+void markAllRead(Notification notifs[], int notifCount, string regNo) {
+    for (int i = 0; i < notifCount; i++) {
+        if (notifs[i].receiverRegNo == regNo) notifs[i].isRead = true;
+    }
+    saveNotifications(notifs, notifCount);
+    cout << "All your notifications marked as read.\n";
+}
+
+int daysBetween(string d1, string d2) {
+    long long diff = dateToSerialDays(d1) - dateToSerialDays(d2);
+    return (int)(diff < 0 ? -diff : diff);
+}
+
+double calculateMatchScore(Item lostItem, Item foundItem) {
+    double C = (lostItem.category == foundItem.category) ? 1.0 : 0.0;
+    double L = (lostItem.location == foundItem.location) ? 1.0 : 0.0;
+    int gap = daysBetween(lostItem.date, foundItem.date);
+    double D = (gap <= 3) ? 1.0 : (gap <= 7 ? 0.5 : 0.0);
+    string kwLost[30], kwFound[30];
+    int nLost = extractKeywords(lostItem, kwLost, 30);
+    int nFound = extractKeywords(foundItem, kwFound, 30);
+    int K = countCommonKeywords(kwLost, nLost, kwFound, nFound);
+    double kwRatio = (nLost > 0) ? ((double)K / (double)nLost) : 0.0;
+    double score = 30.0 * C + 20.0 * L + 20.0 * D + 30.0 * kwRatio;
+    return score > 100.0 ? 100.0 : score;
+}
+
+void swapMatches(MatchResult* a, MatchResult* b) {
+    MatchResult temp = *a;
+    *a = *b;
+    *b = temp;
+}
+
+MatchResult* findMatches(Item targetItem, Item items[], int itemCount, int& matchCount) {
+    matchCount = 0;
+    MatchResult* results = new MatchResult[itemCount > 0 ? itemCount : 1];
+    for (int i = 0; i < itemCount; i++) {
+        if (items[i].status == "Open" && targetItem.type == "Lost" && items[i].type == "Found") {
+            double sc = calculateMatchScore(targetItem, items[i]);
+            if (sc >= 50.0) results[matchCount++] = {items[i], sc};
+        }
+    }
+    for (int i = 0; i < matchCount; i++) {
+        for (int j = i + 1; j < matchCount; j++) {
+            if (results[j].score > results[i].score) swapMatches(&results[i], &results[j]);
+        }
+    }
+    return results;
+}
+
+void displayMatches(MatchResult* matches, int matchCount) {
+    if (matchCount == 0) { cout << "No strong matches (score 50% or higher) found yet.\n"; return; }
+    cout << "\n--- Possible Matches ---\n";
+    for (int i = 0; i < matchCount; i++) {
+        int blocks = (int)(matches[i].score / 10.0);
+        cout << (i + 1) << ". [" << matches[i].foundItem.id << "] " << matches[i].foundItem.name
+             << " -> " << fixed << setprecision(1) << matches[i].score << "% ["
+             << string(blocks, '#') << string(10 - blocks, '-') << "]\n";
+    }
+}
+
+void runMatchingForItem(Item newItem, Item items[], int itemCount, Notification notifs[], int& notifCount) {
+    if (newItem.type == "Lost") {
+        int mCount = 0;
+        MatchResult* matches = findMatches(newItem, items, itemCount, mCount);
+        displayMatches(matches, mCount);
+        if (mCount > 0) {
+            createNotification(notifs, notifCount, newItem.reporterRegNo,
+                               "Found " + to_string(mCount) + " possible match(es) for " + newItem.id + ".",
+                               newItem.date);
+        }
+        delete[] matches;
+    } else if (newItem.type == "Found") {
+        for (int i = 0; i < itemCount; i++) {
+            if (items[i].type == "Lost" && items[i].status == "Open" && calculateMatchScore(items[i], newItem) >= 50.0) {
+                createNotification(notifs, notifCount, items[i].reporterRegNo,
+                                   "New found item " + newItem.id + " matches your lost report " + items[i].id + ".",
+                                   newItem.date);
+            }
+        }
+    }
+}
+
+int editDistance(string a, string b) {
+    string s1 = toLowerStr(a), s2 = toLowerStr(b);
+    int n = min((int)s1.length(), 40), m = min((int)s2.length(), 40);
+    int dp[41][41];
+    for (int i = 0; i <= n; i++) dp[i][0] = i;
+    for (int j = 0; j <= m; j++) dp[0][j] = j;
+    for (int i = 1; i <= n; i++) {
+        for (int j = 1; j <= m; j++) {
+            int cost = (s1[i - 1] == s2[j - 1]) ? 0 : 1;
+            dp[i][j] = min({dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost});
+        }
+    }
+    return dp[n][m];
+}
+
+void displayItemsTable(Item items[], int count, string viewerRole) {
+    if (count == 0) { cout << "No matching items to display.\n"; return; }
+    bool showSecret = (viewerRole == "Admin" || viewerRole == "Security");
+    cout << "\n" << left << setw(9) << "ID" << setw(7) << "Type" << setw(18) << "Name"
+         << setw(16) << "Category" << setw(16) << "Location" << setw(12) << "Date" << setw(10) << "Status";
+    if (showSecret) cout << setw(18) << "Secret Detail";
+    cout << "\n" << string(showSecret ? 95 : 77, '-') << "\n";
+    for (int i = 0; i < count; i++) {
+        cout << left << setw(9) << items[i].id.substr(0, 8) << setw(7) << items[i].type.substr(0, 6)
+             << setw(18) << items[i].name.substr(0, 17) << setw(16) << items[i].category.substr(0, 15)
+             << setw(16) << items[i].location.substr(0, 15) << setw(12) << items[i].date.substr(0, 11)
+             << setw(10) << items[i].status.substr(0, 9);
+        if (showSecret) cout << setw(18) << items[i].secretDetail.substr(0, 17);
+        cout << "\n";
+    }
+}
+
+void filterByLocation(Item items[], int itemCount, string viewerRole) {
+    string loc = chooseLocation();
+    Item matched[MAX_ITEMS];
+    int mCount = 0;
+    for (int i = 0; i < itemCount; i++) if (items[i].location == loc) matched[mCount++] = items[i];
+    displayItemsTable(matched, mCount, viewerRole);
+}
+
+void filterByDateRange(Item items[], int itemCount, string viewerRole) {
+    string startDate = readLine("Start date (DD/MM/YYYY): ");
+    string endDate = readLine("End date (DD/MM/YYYY): ");
+    if (!isValidDate(startDate) || !isValidDate(endDate)) { cout << "Invalid date format.\n"; return; }
+    long long sDay = dateToSerialDays(startDate), eDay = dateToSerialDays(endDate);
+    if (sDay > eDay) swap(sDay, eDay);
+    Item matched[MAX_ITEMS];
+    int mCount = 0;
+    for (int i = 0; i < itemCount; i++) {
+        long long d = dateToSerialDays(items[i].date);
+        if (d >= sDay && d <= eDay) matched[mCount++] = items[i];
+    }
+    displayItemsTable(matched, mCount, viewerRole);
+}
